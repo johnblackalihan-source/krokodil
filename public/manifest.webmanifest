@@ -1,0 +1,26 @@
+{
+  "name": "Крокодил — игра для компании",
+  "short_name": "Крокодил",
+  "description": "Объясняйте слова жестами и угадывайте наперегонки с таймером. Мобильная игра для сообщества ВКонтакте.",
+  "id": "/",
+  "start_url": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b0716",
+  "theme_color": "#0b0716",
+  "lang": "ru",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
