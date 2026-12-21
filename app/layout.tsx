@@ -12,18 +12,21 @@ const unbounded = Unbounded({
   subsets: ["latin", "cyrillic"],
 });
 
+/** Префикс подкаталога при сборке для GitHub Pages (NEXT_PUBLIC_BASE_PATH). */
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
 export const metadata: Metadata = {
   title: "Крокодил — игра для компании",
   description:
     "Мобильная игра «Крокодил» для сообщества ВКонтакте: объясняйте слова жестами, угадывайте на время и побеждайте командой!",
   applicationName: "Крокодил",
-  manifest: "/manifest.webmanifest",
+  manifest: `${BASE_PATH}/manifest.webmanifest`,
   icons: {
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: `${BASE_PATH}/icon.svg`, type: "image/svg+xml" },
+      { url: `${BASE_PATH}/icon-512.png`, sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png" }],
+    apple: [{ url: `${BASE_PATH}/apple-touch-icon.png` }],
   },
   openGraph: {
     title: "Крокодил — игра для компании",

@@ -35,7 +35,7 @@ export default function HomeScreen({
       <div className="flex flex-1 flex-col items-center justify-center text-center">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/mascot.png"
+          src={`${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/mascot.png`}
           alt="Неоновый крокодил — маскот игры"
           className="anim-float mb-2 h-40 w-40 rounded-3xl object-cover drop-shadow-[0_0_36px_rgba(168,85,247,0.5)]"
         />

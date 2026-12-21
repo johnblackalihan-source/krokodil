@@ -30,9 +30,31 @@
 ```bash
 npm install
 npm run dev        # http://localhost:3000
-npm run build      # продакшн-сборка
-npm start          # запуск продакшн-сборки
+npm run build      # статическая сборка в каталог out/
+npx serve out      # предпросмотр сборки
 ```
+
+## Деплой на GitHub Pages
+
+Игра — полностью статическое приложение, её можно бесплатно хостить на
+GitHub Pages: адрес вида `https://<логин>.github.io/krokodil/` с HTTPS
+(он обязателен для VK Mini Apps). Настраивается один раз:
+
+1. **Включите Pages.** Settings → Pages → в поле **Source** выберите
+   **GitHub Actions** (не «Deploy from a branch») и сохраните.
+2. **Активируйте workflow.** Откройте файл `.github/deploy-pages.yml.txt`,
+   нажмите ✏️ и допишите каталог в имени файла:
+   `.github/workflows/deploy-pages.yml`, затем «Commit changes».
+   Файл лежит как `.txt`, потому что у интеграционного токена нет прав
+   писать в `.github/workflows/` напрямую.
+3. Каждый пуш в `main` теперь пересобирает и публикует сайт автоматически
+   (вкладка Actions). Первую сборку можно запустить и вручную:
+   Actions → Deploy to GitHub Pages → Run workflow.
+
+Что делает workflow: склеивает иконки из base64-кусков `_assets/`
+(`scripts/assemble_assets.py`), собирает сайт с `NEXT_PUBLIC_BASE_PATH=/krokodil`
+и публикует каталог `out/` в Pages. При деплое на Vercel/Netlify у корня
+домена `NEXT_PUBLIC_BASE_PATH` не задаётся.
 
 ## Подключение к своей группе ВК
 
@@ -48,8 +70,8 @@ npm start          # запуск продакшн-сборки
    `GAME_TITLE` — название игры в сообщении при публикации результата.
 
 2. **VK Mini App (необязательно, но лучше для группы).**
-   - Соберите продакшн-версию (`npm run build && npm start`) и разместите её
-     на HTTPS-хостинге (Vercel, Netlify, свой сервер).
+   - Разместите игру на HTTPS-хостинге. Проще всего — GitHub Pages,
+     см. раздел «Деплой»; подойдёт и Vercel/Netlify.
    - Зарегистрируйте приложение на [dev.vk.com](https://dev.vk.com) как
      «Mini App», укажите URL хостинга.
    - В управлении сообществом: «Приложения» → «Подключить приложение» —
@@ -77,8 +99,10 @@ npm start          # запуск продакшн-сборки
 app/        корневой layout, метаданные, экран игры (машина состояний)
 components/ экраны: интро, главная, настройки, раунд, итоги
 lib/        слова, звук, ВК-интеграция, конфиг под группу
-public/     иконки, PWA-манифест, талисман
-.github/    CI: генерация бинарных иконок из исходника-маскота
+public/     PWA-манифест, иконки (генерируются в CI из _assets)
+scripts/    сборка иконок маскота из base64-кусков
+_assets/    исходник маскота в base64-кусках (для CI)
+.github/    workflow деплоя на GitHub Pages
 ```
 
 ## Технологии
