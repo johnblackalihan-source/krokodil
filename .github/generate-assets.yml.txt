@@ -1,0 +1,67 @@
+name: Generate image assets
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "_assets/**"
+      - ".github/workflows/generate-assets.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: generate-assets
+  cancel-in-progress: false
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Generate assets from base64 source
+        run: |
+          set -e
+          if ! ls _assets/piece_*.b64 >/dev/null 2>&1; then
+            echo "No mascot source pieces found - nothing to generate."
+            exit 0
+          fi
+          pip install Pillow==11.3.0
+          python3 -c "
+          import base64, glob, hashlib
+          from io import BytesIO
+          from PIL import Image
+          parts = sorted(glob.glob('_assets/piece_*.b64'))
+          combined = ''.join(open(p).read() for p in parts).replace('\n', '').strip()
+          data = base64.b64decode(combined)
+          assert hashlib.sha256(data).hexdigest() == '9af1d6f33ec7dab9a484666acfc1ea78e9222aad715be50a9487fcc708ad1f2f', 'corrupted source'
+          img = Image.open(BytesIO(data))
+          img.load()
+          img.save('public/mascot.png', format='PNG')
+          img.save('public/icon-512.png', format='PNG')
+          img.resize((180, 180), Image.LANCZOS).save('public/apple-touch-icon.png', format='PNG')
+          img.resize((48, 48), Image.LANCZOS).convert('RGBA').save('app/favicon.ico', format='ICO', sizes=[(16, 16), (32, 32), (48, 48)])
+          print('generated:', img.size, img.mode, 'from', len(parts), 'pieces')
+          "
+
+      - name: Commit generated assets and remove source
+        run: |
+          set -e
+          if ! ls _assets/piece_*.b64 >/dev/null 2>&1; then
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git rm -rq _assets
+          git rm -q --ignore-unmatch .github/generate-assets.yml.txt || true
+          git add public/mascot.png public/icon-512.png public/apple-touch-icon.png app/favicon.ico
+          git commit -m "chore: generate binary image assets from base64 source [skip ci]"
+          git push
