@@ -40,7 +40,7 @@ export default function RulesModal({ onClose }: { onClose: () => void }) {
             предметы в комнате.
           </li>
           <li className="glass rounded-xl p-3">
-            <b className="text-neon-cyan">Очки.</b> Угадали — жми{" "}
+            <b className="text-neon-cyan">Очки.</b> Угадали — жмите{" "}
             <b className="text-neon-green">«Угадали» (+1)</b>. Совсем не
             выходит — <b className="text-neon-red">«Пас» (−1)</b>.
           </li>
